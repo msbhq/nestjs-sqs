@@ -242,8 +242,12 @@ describe('QueuePoller on ElasticMQ', () => {
     );
 
     // While b3 runs, the messages that succeeded are already deleted.
-    await vi.waitFor(() => expect(handled).toContain('b3#1'), { timeout: 10_000 });
-    expect(handled).toEqual(['a1#1', 'b1#1', 'a2#1', 'b2#1', 'b3#1']);
+    await vi.waitFor(() => expect(handled).toEqual(expect.arrayContaining(['a2#1', 'b3#1'])), {
+      timeout: 10_000,
+    });
+    // Groups run in parallel, so only the order within a group is fixed; a3 waits behind the failed a2.
+    expect(handled.filter((entry) => entry.startsWith('a'))).toEqual(['a1#1', 'a2#1']);
+    expect(handled.filter((entry) => entry.startsWith('b'))).toEqual(['b1#1', 'b2#1', 'b3#1']);
     await vi.waitFor(() => expect(deleted()).toHaveLength(3));
     expect(deleted()).toEqual(
       expect.arrayContaining([receipts.get('a1'), receipts.get('b1'), receipts.get('b2')]),
