@@ -1,7 +1,7 @@
 {
   "name": "@msbhq/nestjs-sqs",
-  "version": "0.1.0-dev.1",
-  "description": "Amazon SQS integration for NestJS: listeners, sending and a testing module. Zero runtime dependencies.",
+  "version": "0.1.0",
+  "description": "Amazon SQS listeners and sender for NestJS 11 and 12. No dependencies beyond Nest and the AWS SDK.",
   "license": "MIT",
   "author": "MySunbed",
   "repository": {

@@ -3,8 +3,6 @@
 Amazon SQS listeners and sender for [NestJS](https://nestjs.com) 11 and 12. No dependencies beyond
 Nest and the AWS SDK.
 
-> **Status: pre-release.** 0.1.0 is not published yet. Do not use it in production before 0.1.0.
-
 ## What it does
 
 - **Listens** with `@SqsListener('queue')`: long polling, up to 10 messages per poll. A message is

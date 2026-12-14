@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-14
+
 ### Added
 
 - `SqsModule.forRoot` / `forRootAsync` with a single `queues` map.
@@ -18,7 +20,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
   the messages of a group not started yet are made visible again at once.
 - Receives ask for system attributes with `AttributeNames` too, for older `@aws-sdk/client-sqs` 3.x.
 - Startup fails with `SqsConfigurationError` on an unknown queue, two listeners on one queue, a listener
-  or error handler on a request-scoped or transient provider, a listened queue without URL, or invalid
+  or error handler on a request-scoped or transient provider, an enabled queue without URL, or invalid
   listener options (also on a disabled queue). Listeners on disabled queues are skipped.
 - Error handlers run queue handlers first, then the handlers of all queues.
 - `SqsTemplate.send` / `sendBatch`. A throttled entry has `senderFault: false`.
