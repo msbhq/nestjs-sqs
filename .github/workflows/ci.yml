@@ -70,3 +70,16 @@ jobs:
       - run: npm run test:integration
         env:
           SQS_ENDPOINT: http://localhost:9324
+
+  # The one check to require in branch protection: it fails unless every job above succeeded.
+  ci-ok:
+    name: CI ok
+    if: always()
+    needs: [check, integration]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check every job succeeded
+        env:
+          CHECK: ${{ needs.check.result }}
+          INTEGRATION: ${{ needs.integration.result }}
+        run: test "$CHECK" = success && test "$INTEGRATION" = success
