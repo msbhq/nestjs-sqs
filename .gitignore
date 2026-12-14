@@ -1,0 +1,10 @@
+node_modules/
+dist/
+coverage/
+*.tgz
+*.log
+.DS_Store
+test/fixtures/*/node_modules/
+test/fixtures/*/*.js
+.env
+.env.*
