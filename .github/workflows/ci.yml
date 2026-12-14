@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check:
+    name: Check (Node ${{ matrix.node }}, Nest ${{ matrix.nest }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24, 26]
+        nest: [11, 12]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Install Nest ${{ matrix.nest }}
+        if: matrix.nest != 12
+        run: npm install --no-save --ignore-scripts @nestjs/common@${{ matrix.nest }} @nestjs/core@${{ matrix.nest }}
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npm run test:fixtures
+
+  integration:
+    name: Integration (Node ${{ matrix.node }}, Nest ${{ matrix.nest }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [22, 24, 26]
+        nest: [11, 12]
+    services:
+      elasticmq:
+        # Keep in sync with docker-compose.yml and the build job of release.yml.
+        image: softwaremill/elasticmq-native:1.7.1@sha256:e4580ab9ad1bd5cd37b4ba04911bc5ccc8cd2d9ab4de56ece65acee71c24e05c
+        ports:
+          - 9324:9324
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Install Nest ${{ matrix.nest }}
+        if: matrix.nest != 12
+        run: npm install --no-save --ignore-scripts @nestjs/common@${{ matrix.nest }} @nestjs/core@${{ matrix.nest }}
+      - name: Wait for ElasticMQ
+        run: curl --silent --output /dev/null --retry 10 --retry-connrefused --retry-delay 1 http://localhost:9324/
+      - run: npm run test:integration
+        env:
+          SQS_ENDPOINT: http://localhost:9324

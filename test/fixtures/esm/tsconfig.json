@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "target": "es2023",
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "types": ["node"],
+    "strict": true,
+    "experimentalDecorators": true,
+    "skipLibCheck": false
+  },
+  "files": ["index.ts"]
+}
