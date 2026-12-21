@@ -79,7 +79,7 @@
   },
   "devDependencies": {
     "@aws-sdk/client-sqs": "3.1189.0",
-    "@biomejs/biome": "2.6.10",
+    "@biomejs/biome": "2.6.11",
     "@nestjs/common": "12.6.3",
     "@nestjs/core": "12.6.3",
     "@types/node": "22.20.8",
